@@ -1,5 +1,6 @@
 """
 Клиент команды C: вызывает D (POST /confirmations)
+URL соседа берётся из NEIGHBOR_URL (по умолчанию http://localhost:8084)
 """
 import os
 import json
@@ -7,7 +8,7 @@ import sys
 import httpx
 import time
 
-CONFIRMATIONS_URL = os.environ.get("CONFIRMATIONS_URL", "http://localhost:8084")
+NEIGHBOR_URL = os.environ.get("NEIGHBOR_URL", "http://localhost:8084")
 TIMEOUT = 3
 
 
@@ -16,7 +17,7 @@ def call_confirmations(application_id, application_status, trace_id):
     body = {"applicationId": application_id, "applicationStatus": application_status}
     start = time.time()
     try:
-        resp = httpx.post(f"{CONFIRMATIONS_URL}/confirmations", json=body, headers=headers, timeout=TIMEOUT)
+        resp = httpx.post(f"{NEIGHBOR_URL}/confirmations", json=body, headers=headers, timeout=TIMEOUT)
         duration_ms = int((time.time() - start) * 1000)
         return {
             "step": "C→D",
