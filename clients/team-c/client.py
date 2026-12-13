@@ -1,42 +1,28 @@
 """
-Клиент команды C: вызывает D (POST /confirmations)
-URL соседа берётся из NEIGHBOR_URL (по умолчанию http://localhost:8084)
+Клиент команды C: вызывает D (POST /confirmations).
+TODO: реализуйте HTTP-клиент для вызова сервиса D.
+URL сервиса D передаётся через NEIGHBOR_URL.
 """
 import os
 import json
 import sys
 import httpx
-import time
 
-NEIGHBOR_URL = os.environ.get("NEIGHBOR_URL", "http://localhost:8084")
+NEIGHBOR_URL = os.environ.get("NEIGHBOR_URL", "")
 TIMEOUT = 3
 
 
 def call_confirmations(application_id, application_status, trace_id):
-    headers = {"X-Trace-Id": trace_id, "Content-Type": "application/json"}
-    body = {"applicationId": application_id, "applicationStatus": application_status}
-    start = time.time()
-    try:
-        resp = httpx.post(f"{NEIGHBOR_URL}/confirmations", json=body, headers=headers, timeout=TIMEOUT)
-        duration_ms = int((time.time() - start) * 1000)
-        return {
-            "step": "C→D",
-            "status": resp.status_code,
-            "body": resp.json() if resp.text else None,
-            "traceId": trace_id,
-            "durationMs": duration_ms,
-        }
-    except httpx.TimeoutException:
-        return {"step": "C→D", "error": "TIMEOUT", "traceId": trace_id, "timeout": TIMEOUT}
-    except Exception as e:
-        return {"step": "C→D", "error": str(e), "traceId": trace_id}
+    # TODO: реализуйте вызов POST {NEIGHBOR_URL}/confirmations
+    print("TODO: implement call to confirmations service", file=sys.stderr)
+    return {"error": "not implemented"}
 
 
 if __name__ == "__main__":
     input_data = json.loads(sys.stdin.read())
     result = call_confirmations(
-        application_id=input_data["applicationId"],
-        application_status=input_data["applicationStatus"],
+        application_id=input_data.get("applicationId"),
+        application_status=input_data.get("applicationStatus"),
         trace_id=input_data.get("traceId", "trace-001"),
     )
     print(json.dumps(result, indent=2, ensure_ascii=False))
